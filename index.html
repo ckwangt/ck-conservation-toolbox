@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Four-flap enclosure template generator</title>
-<meta name="claude:search" content="輸入文物長寬高與紙板厚度，產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
+<meta name="claude:search" content="輸入文物長寬高與紙板厚度，產生四折翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
 <style>
 a{color:var(--fold)}
 :root{--bg:#f6f4ef;--card:#fff;--ink:#22201c;--mute:#6d675d;--line:#ddd7ca;--fold:#1668a8;--dim:#a5461f;color-scheme:light dark}
@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 button:disabled{opacity:.4;cursor:not-allowed}
 </style></head><body><main>
 <button id="lang" type="button">繁中</button>
-<h1><span class="zh">四摺翼保護盒展開圖產生器</span><span class="en" lang="en">Four-flap enclosure template generator</span></h1>
+<h1><span class="zh">四折翼保護盒展開圖產生器</span><span class="en" lang="en">Four-flap enclosure template generator</span></h1>
 <div id="home">
 <section><h2><span class="zh">尺寸輸入</span><span class="en" lang="en">Dimensions</span></h2><div class="in">
 <label><span class="zh">單位</span><span class="en" lang="en">Unit</span><select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select></label>
@@ -40,7 +40,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="nets"><div id="inner"></div><div id="outer"></div></div>
 <button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (Letter)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one Letter page) are dimensioned schematics, not full size.</span></div><button id="szl" type="button" disabled><span class="zh">查看所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></button></section>
 <section><h2><span class="zh">摺合動畫（GIF）</span><span class="en" lang="en">Folding animation (GIF)</span></h2>
-<img id="gif" alt="四摺翼盒摺合動畫 / Folding animation" hidden><canvas id="cv" width="560" height="440"></canvas>
+<img id="gif" alt="四折翼盒摺合動畫 / Folding animation" hidden><canvas id="cv" width="560" height="440"></canvas>
 <div class="note" id="status"></div>
 <div class="note"><span class="zh">米色＝內層，棕色＝外層，灰色＝文物。順序：下蓋 Flap 1 → 上蓋 Flap 2 → 右蓋 Flap 3 → 左蓋 Flap 4（有加盒舌時插入切縫）。紙板厚度在動畫中放大顯示。右翻書依此順序；需要反方向開啟時，請將外層左右鏡射。</span><span class="en" lang="en">Cream = inner wrapper, brown = outer wrapper, grey = object. Order: bottom Flap 1 → top Flap 2 → right Flap 3 → left Flap 4 (the tab, if added, goes into the slit). Board thickness is exaggerated. To open in the opposite direction, mirror the outer wrapper.</span></div>
 <button id="dlg" hidden><span class="zh">下載 GIF</span><span class="en" lang="en">Download GIF</span></button></section>
@@ -375,7 +375,7 @@ const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{i
 exporter('dpng','four-flap-templates.png',makePNG);exporter('dpdf',()=>lang==='en'?'four-flap-letter.pdf':'four-flap-A4.pdf',makePDF);
 $('dlg').onclick=async()=>{if(gifBytes&&await save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'})))track('download-gif');};
 function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
- $('lang').textContent=tr('English','繁中');document.title=tr('四摺翼保護盒展開圖產生器',"Four-flap enclosure template generator");
+ $('lang').textContent=tr('English','繁中');document.title=tr('四折翼保護盒展開圖產生器',"Four-flap enclosure template generator");
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
  document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);}
 $('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');try{localStorage.setItem('lang-choice',lang)}catch(e){}view();if(!P)return;$('err').textContent='';drawNets();tables();};
