@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CK's Four-flap enclosure template generator</title>
-<meta name="claude:search" content="輸入文物長寬高與紙板厚度，依大都會博物館指南產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
+<meta name="claude:search" content="輸入文物長寬高與紙板厚度，產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
 <style>
 a{color:var(--fold)}
 :root{--bg:#f6f4ef;--card:#fff;--ink:#22201c;--mute:#6d675d;--line:#ddd7ca;--fold:#1668a8;--dim:#a5461f;color-scheme:light dark}
@@ -45,22 +45,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="note"><span class="zh">米色＝內層，棕色＝外層，灰色＝文物。順序：下蓋 Flap 1 → 上蓋 Flap 2 → 右蓋 Flap 3 → 左蓋 Flap 4（有加盒舌時插入切縫）。紙板厚度在動畫中放大顯示。右翻書依此順序；需要反方向開啟時，請將外層左右鏡射。</span><span class="en" lang="en">Cream = inner wrapper, brown = outer wrapper, grey = object. Order: bottom Flap 1 → top Flap 2 → right Flap 3 → left Flap 4 (the tab, if added, goes into the slit). Board thickness is exaggerated. To open in the opposite direction, mirror the outer wrapper.</span></div>
 <button id="dlg" hidden><span class="zh">下載 GIF</span><span class="en" lang="en">Download GIF</span></button></section>
 <section class="note"><h2><span class="zh">製作提醒</span><span class="en" lang="en">Making notes</span></h2>
-<ul class="zh"><li>指南內文寫內層長度為 3L+2D，原圖第二道立壁標 D+1BT。本工具照原圖，長度為 3L+2D+BT。</li>
-<li>原圖外層的「D+2B」視為 D+2BT。</li>
-<li>預設不加盒舌，Flap 4 前端兩角裁圓。圓角半徑自動值為 15 mm（小盒會縮小）。</li>
-<li>若加盒舌：指南沒有公式，自動值 T＝0.15W、S＝外層高度的 0.23，是參考原圖比例估的。切縫不要先切：兩層套好文物後，在舌肩碰到 Flap 3 的位置做記號，再切兩點之間。</li>
+<ul class="zh"><li>預設不加盒舌，Flap 4 前端兩角裁圓。圓角半徑自動值為 15 mm（小盒會縮小）。</li>
+<li>若加盒舌：自動值 T＝0.15W、S＝外層高度的 0.23，是估計值。切縫不要先切：兩層套好文物後，在舌肩碰到 Flap 3 的位置做記號，再切兩點之間。</li>
 <li>兩層以雙面膠沿底板邊緣固定，膠帶不要超出邊界。材料用中性或微鹼性紙卡。</li>
-</ul><ul class="en" lang="en"><li>The guide text gives the inner length as 3L+2D, but its diagram labels the second wall D+1BT. This tool follows the diagram: 3L+2D+BT.</li>
-<li>"D+2B" on the outer wrapper diagram is read as D+2BT.</li>
-<li>No tab by default; the two front corners of Flap 4 are rounded. The automatic radius is 15 mm (smaller for small boxes).</li>
-<li>With a tab: the guide gives no formula, so T = 0.15W and S = 0.23 × outer height are estimates from the diagram. Don't pre-cut the slit: wrap the object, mark where the tab shoulders meet Flap 3, then cut between the marks.</li>
+</ul><ul class="en" lang="en"><li>No tab by default; the two front corners of Flap 4 are rounded. The automatic radius is 15 mm (smaller for small boxes).</li>
+<li>With a tab: the automatic values T = 0.15W and S = 0.23 × outer height are estimates. Don't pre-cut the slit: wrap the object, mark where the tab shoulders meet Flap 3, then cut between the marks.</li>
 <li>Join the two wrappers with double-sided tape along the base edges, keeping tape inside the edges. Use neutral or slightly buffered card.</li>
 </ul></section>
 <p><a href="#sizes"><span class="zh">查看所有邊長與畫線位置 →</span><span class="en" lang="en">All edge lengths and marking positions →</span></a></p>
 </div>
 <div id="detail" hidden><p><a href="#top"><span class="zh">← 回到展開圖</span><span class="en" lang="en">← Back to templates</span></a></p>
 <section><h2><span class="zh">所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></h2><div class="scroll" id="tables"></div></section></div>
-<p class="note"><span class="zh">參考資料：</span><span class="en" lang="en">Reference: </span><a href="https://www.metmuseum.org/-/media/files/about-the-met/conservation-and-scientific-research/photograph-conservation/resources/metropolitan-museum_protective-enclosures-for-photograph-albums_2019-updated.pdf?sc_lang=en" target="_blank" rel="noopener"><span class="zh">大都會博物館照片保存指南</span><span class="en" lang="en">The Met: protective enclosures for photograph albums and bound volumes</span></a></p>
 <p class="note">© 2026 Chun-Kai Wang</p>
 </main>
 <script>
