@@ -36,7 +36,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <label class="tb" hidden><span class="zh">舌肩寬 (S)</span><span class="en" lang="en">Shoulder width (S)</span><input id="S" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
 </div><div class="note"><span class="zh">預留空隙會加在 L、W、D 上。圓角與盒舌欄位留空時自動計算。</span><span class="en" lang="en">Clearance is added to L, W and D. Blank radius and tab fields are calculated automatically.</span></div><button id="go" type="button"><span class="zh">生成</span><span class="en" lang="en">Generate</span></button> <span id="ok" role="status" hidden><span class="zh">完成!</span><span class="en" lang="en">Done!</span></span><div class="note" id="stale" hidden><span class="zh">尺寸已修改，按「生成」更新展開圖與動畫。</span><span class="en" lang="en">Values changed. Press Generate to update the templates and animation.</span></div><div id="err" role="alert"></div></section>
 <section><h2><span class="zh">展開圖（兩片同一比例）</span><span class="en" lang="en">Templates (both at the same scale)</span></h2>
-<div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線，紅色＝切縫</span><span class="en" lang="en">Solid = cut, blue dashed = fold, red = slit</span></div>
+<div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線<span class="slitkey" hidden>，紅色＝切縫</span></span><span class="en" lang="en">Solid = cut, blue dashed = fold<span class="slitkey" hidden>, red = slit</span></span></div>
 <div class="nets"><div id="inner"></div><div id="outer"></div></div>
 <button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (Letter)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one Letter page) are dimensioned schematics, not full size.</span></div><button id="szl" type="button" disabled><span class="zh">查看所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></button></section>
 <section><h2><span class="zh">摺合動畫（GIF）</span><span class="en" lang="en">Folding animation (GIF)</span></h2>
@@ -133,6 +133,8 @@ function netSVG(which,real){
  return `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="${x} ${y} ${vw} ${vh}" font-family="sans-serif">${s}</svg>`;
 }
 function drawNets(){
+ /* 只有加盒舌時才有紅色切縫 */
+ document.querySelectorAll('.slitkey').forEach(e=>e.hidden=!P.tab);
  $('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');
  const els=[$('inner'),$('outer')],w=els.map(e=>e.firstElementChild.viewBox.baseVal.width);
  els.forEach((e,i)=>{e.style.setProperty('--vw',w[i]);e.style.setProperty('--pct',100*w[i]/Math.max(...w)+'%');});
