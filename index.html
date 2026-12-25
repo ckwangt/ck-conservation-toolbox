@@ -38,7 +38,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <section><h2><span class="zh">展開圖（兩片同一比例）</span><span class="en" lang="en">Templates (both at the same scale)</span></h2>
 <div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線，紅色＝切縫</span><span class="en" lang="en">Solid = cut, blue dashed = fold, red = slit</span></div>
 <div class="nets"><div id="inner"></div><div id="outer"></div></div>
-<button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (Letter)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one Letter page) are dimensioned schematics, not full size.</span></div></section>
+<button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (Letter)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one Letter page) are dimensioned schematics, not full size.</span></div><button id="szl" type="button" disabled><span class="zh">查看所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></button></section>
 <section><h2><span class="zh">摺合動畫（GIF）</span><span class="en" lang="en">Folding animation (GIF)</span></h2>
 <img id="gif" alt="四摺翼盒摺合動畫 / Folding animation" hidden><canvas id="cv" width="560" height="440"></canvas>
 <div class="note" id="status"></div>
@@ -52,7 +52,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <li>With a tab: the automatic values T = 0.15W and S = 0.23 × outer height are estimates. Don't pre-cut the slit: wrap the object, mark where the tab shoulders meet Flap 3, then cut between the marks.</li>
 <li>Join the two wrappers with double-sided tape along the base edges, keeping tape inside the edges. Use neutral or slightly buffered card.</li>
 </ul></section>
-<p><a href="#sizes"><span class="zh">查看所有邊長與畫線位置 →</span><span class="en" lang="en">All edge lengths and marking positions →</span></a></p>
 </div>
 <div id="detail" hidden><p><a href="#top"><span class="zh">← 回到展開圖</span><span class="en" lang="en">← Back to templates</span></a></p>
 <section><h2><span class="zh">所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></h2><div class="scroll" id="tables"></div></section></div>
@@ -291,8 +290,10 @@ async function animate(){
  $('gif').src=url;$('gif').hidden=false;$('cv').hidden=true;$('status').textContent='';$('dlg').hidden=!dl;
 }
 let timer;
-function route(){const d=location.hash==='#sizes';$('home').hidden=d;$('detail').hidden=!d;scrollTo(0,0);}
+/* 邊長頁要先生成才有內容；沒生成就開 #sizes 則留在主頁 */
+function route(){const d=done&&location.hash==='#sizes';if(!done&&location.hash==='#sizes')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('home').hidden=d;$('detail').hidden=!d;scrollTo(0,0);}
 addEventListener('hashchange',route);route();
+$('szl').onclick=()=>{location.hash='sizes';};
 function update(){
  const r=read();if(typeof r==='string'){$('err').textContent=r;return;}
  $('err').textContent='';$('stale').hidden=true;P=r;
@@ -305,7 +306,7 @@ $('tab').addEventListener('change',stale);
 // 訪客統計 (GoatCounter)：填入你的代碼（xxx.goatcounter.com 的 xxx）才會啟用，且只在 github.io 上計數
 const GC='ckwang';
 if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.onload=()=>view();c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
-$('go').onclick=()=>{$('ok').hidden=true;const r=read();if(typeof r==='string'){$('err').textContent=r;return;}done=true;$('dpng').disabled=$('dpdf').disabled=false;update();
+$('go').onclick=()=>{$('ok').hidden=true;const r=read();if(typeof r==='string'){$('err').textContent=r;return;}done=true;$('szl').disabled=false;$('dpng').disabled=$('dpdf').disabled=false;update();
  setTimeout(()=>{$('ok').hidden=!$('stale').hidden;},150);
  track('generate-button-clicked',params());};
 $('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
