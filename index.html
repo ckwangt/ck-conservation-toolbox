@@ -287,9 +287,11 @@ $('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
 /* 事件名稱前面帶網頁路徑，之後有多個網頁才分得出來（事件名稱不能以 / 開頭） */
 const PAGE=location.pathname.split('/').filter(v=>v&&v!=='index.html').join('/');
 const track=(name,info)=>window.goatcounter?.count?.({path:(PAGE?PAGE+'/':'')+name,title:name,event:true,no_session:true,...(info&&{referrer:info})});
-/* 生成時用的尺寸，記在 referrer 欄位 */
-const params=()=>['L','W','D','BT','C','R'].filter(i=>$(i).value&&!(i==='C'&&+$(i).value===0)).map(i=>i+$(i).value)
- .concat($('tab').value?['tab',...['T','S'].filter(i=>$(i).value).map(i=>i+$(i).value)]:[],unit).join(' ');
+/* 生成時用的尺寸，記在 referrer 欄位。格式：長x寬x厚+單位_BT紙板厚，例 250x200x30mm_BT0.5
+   不用空格（GoatCounter 後台會顯示成 %20） */
+const params=()=>[['L','W','D'].map(i=>$(i).value).join('x')+unit,
+ ...['BT','C','R'].filter(i=>$(i).value&&!(i==='C'&&+$(i).value===0)).map(i=>i+$(i).value),
+ ...($('tab').value?['tab',...['T','S'].filter(i=>$(i).value).map(i=>i+$(i).value)]:[])].join('_');
 const save=async(name,data)=>{try{await dl.save({filename:name,data});return true}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');return false}};
 const plain={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'image/svg+xml'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}};
 // ---- PNG / A4 PDF 匯出 ----
