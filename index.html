@@ -31,7 +31,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 <label><span class="zh">盒舌與切縫</span><span class="en" lang="en">Tab and slit</span><select id="tab"><option value="" data-zh="不加（預設）" data-en="None (default)">不加（預設）</option><option value="1" data-zh="加盒舌" data-en="Add tab">加盒舌</option></select></label>
 <label class="tb" hidden><span class="zh">盒舌長 (T)</span><span class="en" lang="en">Tab length (T)</span><input id="T" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
 <label class="tb" hidden><span class="zh">舌肩寬 (S)</span><span class="en" lang="en">Shoulder width (S)</span><input id="S" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
-</div><div class="note"><span class="zh">預留空隙會加在 L、W、D 上。圓角與盒舌欄位留空時自動計算。</span><span class="en" lang="en">Clearance is added to L, W and D. Blank radius and tab fields are calculated automatically.</span></div><div id="err" role="alert"></div></section>
+</div><div class="note"><span class="zh">預留空隙會加在 L、W、D 上。圓角與盒舌欄位留空時自動計算。</span><span class="en" lang="en">Clearance is added to L, W and D. Blank radius and tab fields are calculated automatically.</span></div><button id="go" type="button"><span class="zh">生成</span><span class="en" lang="en">Generate</span></button><div class="note" id="stale" hidden><span class="zh">尺寸已修改，按「生成」更新展開圖與動畫。</span><span class="en" lang="en">Values changed. Press Generate to update the templates and animation.</span></div><div id="err" role="alert"></div></section>
 <section><h2><span class="zh">展開圖（兩片同一比例）</span><span class="en" lang="en">Templates (both at the same scale)</span></h2>
 <div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線，紅色＝切縫</span><span class="en" lang="en">Solid = cut, blue dashed = fold, red = slit</span></div>
 <div class="nets"><div id="inner" style="flex:1 1 220px;max-width:320px"></div><div id="outer" style="flex:3 1 420px"></div></div>
@@ -251,12 +251,17 @@ function route(){const d=location.hash==='#sizes';$('home').hidden=d;$('detail')
 addEventListener('hashchange',route);route();
 function update(){
  const r=read();if(typeof r==='string'){$('err').textContent=r;return;}
- $('err').textContent='';P=r;
+ $('err').textContent='';$('stale').hidden=true;P=r;
  $('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');tables();
  clearTimeout(timer);job++;timer=setTimeout(animate,400);
 }
-document.querySelectorAll('input').forEach(e=>e.addEventListener('input',update));
-$('tab').addEventListener('change',update);
+const stale=()=>{$('stale').hidden=false;};
+document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',stale);e.addEventListener('keydown',k=>{if(k.key==='Enter')$('go').click();});});
+$('tab').addEventListener('change',stale);
+// 訪客統計 (GoatCounter)：填入你的代碼（xxx.goatcounter.com 的 xxx）才會啟用，且只在 github.io 上計數
+const GC='ckwang';
+if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
+$('go').onclick=()=>{update();if(!$('err').textContent)window.goatcounter?.count?.({path:'generate',title:'Generate',event:true});};
 $('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
  for(const i of ['L','W','D','BT','C','T','S','R'])if($(i).value)$(i).value=+($(i).value*old/K[unit]).toFixed(4);update();});
 const save=async(name,data)=>{try{await dl.save({filename:name,data})}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.')}};
@@ -269,7 +274,7 @@ function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.l
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
  document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);
  try{localStorage.setItem('lang',l)}catch(e){}}
-$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');const r=read();if(typeof r==='string'){$('err').textContent=r;return;}$('err').textContent='';P=r;$('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');tables();};
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');if(!P)return;$('err').textContent='';$('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');tables();};
 try{setLang(localStorage.getItem('lang')==='en'?'en':'zh')}catch(e){setLang('zh')}
 const hot=window.claude?.hot;hot?.snapshot(()=>({unit,v:[...document.querySelectorAll('input,#tab')].map(e=>[e.id,e.value])}));
 const restore=d=>{if(d?.v){unit=d.unit;$('unit').value=unit;d.v.forEach(([i,v])=>$(i).value=v);}update();};
