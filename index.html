@@ -38,7 +38,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <section><h2><span class="zh">展開圖（兩片同一比例）</span><span class="en" lang="en">Templates (both at the same scale)</span></h2>
 <div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線，紅色＝切縫</span><span class="en" lang="en">Solid = cut, blue dashed = fold, red = slit</span></div>
 <div class="nets"><div id="inner"></div><div id="outer"></div></div>
-<button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (A4)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one A4 page) are dimensioned schematics, not full size.</span></div></section>
+<button id="dpng" hidden disabled><span class="zh">下載 PNG</span><span class="en" lang="en">Download PNG</span></button><button id="dpdf" hidden disabled><span class="zh">下載 PDF（A4）</span><span class="en" lang="en">Download PDF (Letter)</span></button><div class="note"><span class="zh">PNG 與 PDF（A4 一頁）是附尺寸的示意圖，不是實際大小。</span><span class="en" lang="en">PNG and PDF (one Letter page) are dimensioned schematics, not full size.</span></div></section>
 <section><h2><span class="zh">摺合動畫（GIF）</span><span class="en" lang="en">Folding animation (GIF)</span></h2>
 <img id="gif" alt="四摺翼盒摺合動畫 / Folding animation" hidden><canvas id="cv" width="560" height="440"></canvas>
 <div class="note" id="status"></div>
@@ -278,7 +278,7 @@ document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',stale)
 $('tab').addEventListener('change',stale);
 // 訪客統計 (GoatCounter)：填入你的代碼（xxx.goatcounter.com 的 xxx）才會啟用，且只在 github.io 上計數
 const GC='ckwang';
-if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
+if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.onload=()=>view();c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
 $('go').onclick=()=>{$('ok').hidden=true;const r=read();if(typeof r==='string'){$('err').textContent=r;return;}done=true;$('dpng').disabled=$('dpdf').disabled=false;update();
  setTimeout(()=>{$('ok').hidden=!$('stale').hidden;},150);
  track('generate-button-clicked',params());};
@@ -286,7 +286,12 @@ $('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
  for(const i of ['L','W','D','BT','C','T','S','R'])if($(i).value)$(i).value=+($(i).value*old/K[unit]).toFixed(4);update();});
 /* 事件名稱前面帶網頁路徑，之後有多個網頁才分得出來（事件名稱不能以 / 開頭） */
 const PAGE=location.pathname.split('/').filter(v=>v&&v!=='index.html').join('/');
-const track=(name,info)=>window.goatcounter?.count?.({path:(PAGE?PAGE+'/':'')+name,title:name,event:true,no_session:true,...(info&&{referrer:info})});
+const send=(name,extra)=>window.goatcounter?.count?.({path:(PAGE?PAGE+'/':'')+name,title:name,event:true,...extra});
+/* 按鈕事件：每次都計，名稱帶語言 */
+const track=(name,info)=>send(name+'-'+lang,{no_session:true,...(info&&{referrer:info})});
+/* 看過哪個語言版本：每次載入每種語言送一次（同一訪客 8 小時內只算一次） */
+const seen=new Set();
+const view=()=>{if(window.goatcounter?.count&&!seen.has(lang)){seen.add(lang);send('view-'+lang);}};
 /* 生成時用的尺寸，記在 referrer 欄位。格式：長x寬x厚+單位_BT紙板厚，例 250x200x30mm_BT0.5
    不用空格（GoatCounter 後台會顯示成 %20） */
 const params=()=>[['L','W','D'].map(i=>$(i).value).join('x')+unit,
@@ -302,17 +307,21 @@ const svgImage=(svg,w,h)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return [c,x];};
 /* 兩片帶尺寸、同一比例並排，置中畫進 (bx,by,bw,bh) */
 async function drawBoth(x,bx,by,bw,bh){
+ const fz=Math.round(bw/70),u=unit==='in'?'inch':unit;
+ x.fillStyle='#000';x.font=fz+'px sans-serif';x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillText(tr(`尺寸單位：${u}（示意圖，非實際比例）`,`All dimensions in ${u} (schematic, not to scale)`),bx+bw/2,by+bh-fz*.3);
+ bh-=fz*2.5;
  const g=geo(),lw=Math.max(P.H,g.iy[5],g.ox[5])*.002,svgs=['in','out'].map(n=>stroke(netSVG(n,true),lw)),vb=svgs.map(v=>v.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number));
  const k=Math.min(bw/(vb[0][2]+vb[1][2]),bh/Math.max(vb[0][3],vb[1][3]));let dx=bx+(bw-k*(vb[0][2]+vb[1][2]))/2;
  for(let i=0;i<2;i++){const w=vb[i][2]*k,h=vb[i][3]*k;x.drawImage(await svgImage(svgs[i],w,h),dx,by,w,h);dx+=w;}
 }
 async function makePNG(){const [c,x]=sheet(3000,2200);await drawBoth(x,60,60,2880,2080);return new Promise(r=>c.toBlob(r,'image/png'));}
-const K_=200/25.4,MARGIN=10,FOOT=12;
+const K_=200/25.4,MARGIN=10;
 async function makePDF(){
  const pages=[],push=(c,pw,ph)=>pages.push({pw,ph,w:c.width,h:c.height,jpg:Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),v=>v.charCodeAt(0))});
- {const [c,x]=sheet(297*K_,210*K_);await drawBoth(x,MARGIN*K_,MARGIN*K_,(297-2*MARGIN)*K_,(210-2*MARGIN-FOOT)*K_);
-  x.fillStyle='#000';x.font='28px sans-serif';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(tr('尺寸示意圖（非實際比例），單位 ','Schematic (not to scale), unit: ')+unit,148.5*K_,(210-MARGIN-3)*K_);push(c,297,210);}
+ /* 紙張（橫式，mm）：英文版 Letter，中文版 A4 */
+ {const [PW,PH]=lang==='en'?[279.4,215.9]:[297,210],[c,x]=sheet(PW*K_,PH*K_);await drawBoth(x,MARGIN*K_,MARGIN*K_,(PW-2*MARGIN)*K_,(PH-2*MARGIN)*K_);
+  push(c,PW,PH);}
  return buildPDF(pages);
 }
 function buildPDF(pages){
@@ -331,15 +340,15 @@ function buildPDF(pages){
  put(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
  return new Blob(out,{type:'application/pdf'});
 }
-const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{if(await save(name,await make()))track('download-'+id.slice(1));}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');}$(id).disabled=false;};
-exporter('dpng','four-flap-templates.png',makePNG);exporter('dpdf','four-flap-A4.pdf',makePDF);
+const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{if(await save(typeof name==='function'?name():name,await make()))track('download-'+id.slice(1));}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');}$(id).disabled=false;};
+exporter('dpng','four-flap-templates.png',makePNG);exporter('dpdf',()=>lang==='en'?'four-flap-letter.pdf':'four-flap-A4.pdf',makePDF);
 $('dlg').onclick=async()=>{if(gifBytes&&await save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'})))track('download-gif');};
 function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
  $('lang').textContent=tr('English','繁中');document.title=tr('CK的四摺翼保護盒展開圖產生器',"CK's Four-flap enclosure template generator");
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
  document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);
  try{localStorage.setItem('lang',l)}catch(e){}}
-$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');if(!P)return;$('err').textContent='';drawNets();tables();};
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');view();if(!P)return;$('err').textContent='';drawNets();tables();};
 try{setLang(localStorage.getItem('lang')==='en'?'en':'zh')}catch(e){setLang('zh')}
 const hot=window.claude?.hot;hot?.snapshot(()=>({unit,v:[...document.querySelectorAll('input,#tab')].map(e=>[e.id,e.value])}));
 const restore=d=>{if(d?.v){unit=d.unit;$('unit').value=unit;d.v.forEach(([i,v])=>$(i).value=v);}update();};
