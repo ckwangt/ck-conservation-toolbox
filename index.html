@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四摺翼保護盒展開圖產生器</title>
+<meta name="claude:search" content="輸入文物長寬高與紙板厚度，依大都會博物館指南產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
+<style>
+a{color:var(--fold)}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#22201c;--mute:#6d675d;--line:#ddd7ca;--fold:#1668a8;--dim:#a5461f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--card:#222019;--ink:#ece8de;--mute:#a39c8e;--line:#3a362c;--fold:#6ab4ee;--dim:#f09a70}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 48px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}label{font-size:13px;color:var(--mute);white-space:nowrap}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;box-sizing:border-box}
+input,select{width:100%;display:block}button{cursor:pointer;margin:8px 8px 0 0}
+.nets{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.nets svg{width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}canvas,#gif{width:100%;max-width:560px;height:auto;display:block;margin:auto;border-radius:8px}
+.note{font-size:13px;color:var(--mute)}[hidden]{display:none!important}html[data-lang=zh] .en,html[data-lang=en] .zh{display:none}#lang{float:right;margin:0}#err{color:var(--dim);font-weight:600}
+</style></head><body><main>
+<button id="lang" type="button">English</button>
+<h1><span class="zh">四摺翼保護盒展開圖產生器</span><span class="en" lang="en">Four-flap enclosure template generator</span></h1>
+<div id="home">
+<section><h2><span class="zh">尺寸輸入</span><span class="en" lang="en">Dimensions</span></h2><div class="in">
+<label><span class="zh">單位</span><span class="en" lang="en">Unit</span><select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select></label>
+<label><span class="zh">文物長 (L)</span><span class="en" lang="en">Object length (L)</span><input id="L" type="number" step="any" min="0" value="250"></label>
+<label><span class="zh">文物寬 (W)</span><span class="en" lang="en">Object width (W)</span><input id="W" type="number" step="any" min="0" value="200"></label>
+<label><span class="zh">文物厚 (D)</span><span class="en" lang="en">Object depth (D)</span><input id="D" type="number" step="any" min="0" value="30"></label>
+<label><span class="zh">紙板厚 (BT)</span><span class="en" lang="en">Board thickness (BT)</span><input id="BT" type="number" step="any" min="0" value="0.5"></label>
+<label><span class="zh">預留空隙</span><span class="en" lang="en">Clearance</span><input id="C" type="number" step="any" min="0" value="0"></label>
+<label><span class="zh">圓角半徑 (R)</span><span class="en" lang="en">Corner radius (R)</span><input id="R" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
+<label><span class="zh">盒舌與切縫</span><span class="en" lang="en">Tab and slit</span><select id="tab"><option value="" data-zh="不加（預設）" data-en="None (default)">不加（預設）</option><option value="1" data-zh="加盒舌" data-en="Add tab">加盒舌</option></select></label>
+<label class="tb" hidden><span class="zh">盒舌長 (T)</span><span class="en" lang="en">Tab length (T)</span><input id="T" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
+<label class="tb" hidden><span class="zh">舌肩寬 (S)</span><span class="en" lang="en">Shoulder width (S)</span><input id="S" type="number" step="any" min="0" placeholder="自動" data-zh="自動" data-en="Auto"></label>
+</div><div class="note"><span class="zh">預留空隙會加在 L、W、D 上。圓角與盒舌欄位留空時自動計算。</span><span class="en" lang="en">Clearance is added to L, W and D. Blank radius and tab fields are calculated automatically.</span></div><div id="err" role="alert"></div></section>
+<section><h2><span class="zh">展開圖（兩片同一比例）</span><span class="en" lang="en">Templates (both at the same scale)</span></h2>
+<div class="note"><span class="zh">實線＝裁切，藍色虛線＝摺線，紅色＝切縫</span><span class="en" lang="en">Solid = cut, blue dashed = fold, red = slit</span></div>
+<div class="nets"><div id="inner" style="flex:1 1 220px;max-width:320px"></div><div id="outer" style="flex:3 1 420px"></div></div>
+<button id="dl1" hidden><span class="zh">下載內層 SVG（1:1）</span><span class="en" lang="en">Download inner SVG (1:1)</span></button><button id="dl2" hidden><span class="zh">下載外層 SVG（1:1）</span><span class="en" lang="en">Download outer SVG (1:1)</span></button></section>
+<section><h2><span class="zh">摺合動畫（GIF）</span><span class="en" lang="en">Folding animation (GIF)</span></h2>
+<img id="gif" alt="四摺翼盒摺合動畫 / Folding animation" hidden><canvas id="cv" width="560" height="440"></canvas>
+<div class="note" id="status"></div>
+<div class="note"><span class="zh">米色＝內層，棕色＝外層，灰色＝文物。順序：下蓋 Flap 1 → 上蓋 Flap 2 → 右蓋 Flap 3 → 左蓋 Flap 4（有加盒舌時插入切縫）。紙板厚度在動畫中放大顯示。右翻書依此順序；需要反方向開啟時，請將外層左右鏡射。</span><span class="en" lang="en">Cream = inner wrapper, brown = outer wrapper, grey = object. Order: bottom Flap 1 → top Flap 2 → right Flap 3 → left Flap 4 (the tab, if added, goes into the slit). Board thickness is exaggerated. To open in the opposite direction, mirror the outer wrapper.</span></div>
+<button id="dlg" hidden><span class="zh">下載 GIF</span><span class="en" lang="en">Download GIF</span></button></section>
+<section class="note"><h2><span class="zh">製作提醒</span><span class="en" lang="en">Making notes</span></h2>
+<ul class="zh"><li>指南內文寫內層長度為 3L+2D，原圖第二道立壁標 D+1BT。本工具照原圖，長度為 3L+2D+BT。</li>
+<li>原圖外層的「D+2B」視為 D+2BT。</li>
+<li>預設不加盒舌，Flap 4 前端兩角裁圓。圓角半徑自動值為 15 mm（小盒會縮小）。</li>
+<li>若加盒舌：指南沒有公式，自動值 T＝0.15W、S＝外層高度的 0.23，是參考原圖比例估的。切縫不要先切：兩層套好文物後，在舌肩碰到 Flap 3 的位置做記號，再切兩點之間。</li>
+<li>兩層以雙面膠沿底板邊緣固定，膠帶不要超出邊界。材料用中性或微鹼性紙卡。</li>
+<li>1:1 列印大尺寸需要分頁或大圖輸出，列印後請用尺核對。</li></ul><ul class="en" lang="en"><li>The guide text gives the inner length as 3L+2D, but its diagram labels the second wall D+1BT. This tool follows the diagram: 3L+2D+BT.</li>
+<li>"D+2B" on the outer wrapper diagram is read as D+2BT.</li>
+<li>No tab by default; the two front corners of Flap 4 are rounded. The automatic radius is 15 mm (smaller for small boxes).</li>
+<li>With a tab: the guide gives no formula, so T = 0.15W and S = 0.23 × outer height are estimates from the diagram. Don't pre-cut the slit: wrap the object, mark where the tab shoulders meet Flap 3, then cut between the marks.</li>
+<li>Join the two wrappers with double-sided tape along the base edges, keeping tape inside the edges. Use neutral or slightly buffered card.</li>
+<li>Large 1:1 prints need tiling or a plotter. Check the print with a ruler.</li></ul></section>
+<p><a href="#sizes"><span class="zh">查看所有邊長與畫線位置 →</span><span class="en" lang="en">All edge lengths and marking positions →</span></a></p>
+</div>
+<div id="detail" hidden><p><a href="#top"><span class="zh">← 回到展開圖</span><span class="en" lang="en">← Back to templates</span></a></p>
+<section><h2><span class="zh">所有邊長與畫線位置</span><span class="en" lang="en">All edge lengths and marking positions</span></h2><div class="scroll" id="tables"></div></section></div>
+<p class="note"><span class="zh">參考資料：</span><span class="en" lang="en">Reference: </span><a href="https://www.metmuseum.org/-/media/files/about-the-met/conservation-and-scientific-research/photograph-conservation/resources/metropolitan-museum_protective-enclosures-for-photograph-albums_2019-updated.pdf?sc_lang=en" target="_blank" rel="noopener"><span class="zh">大都會博物館照片保存指南</span><span class="en" lang="en">The Met: protective enclosures for photograph albums and bound volumes</span></a></p>
+<p class="note">© 2026 Chun-Kai Wang</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),K={mm:1,cm:10,in:25.4};
+const MARK='@ckwang';
+let lang='zh';const tr=(zh,en)=>lang==='en'?en:zh;
+let unit='mm',P,svgs={},gifBytes,dl;
+const f=mm=>{const v=mm/K[unit];return +v.toFixed(unit==='mm'?1:unit==='cm'?2:3)+''};
+function read(){
+ const n=i=>parseFloat($(i).value)*K[unit];
+ const C=n('C')||0,L=n('L')+C,W=n('W')+C,D=n('D')+C,BT=n('BT');
+ if(![L,W,D].every(v=>v>0&&v<5000)||!(BT>=0&&BT<20))return tr('請輸入大於 0 的長寬厚（5 公尺以內），紙板厚度 0–20 mm。','Enter length, width and depth above 0 (under 5 m) and board thickness 0–20 mm.');
+ const H=L+2*BT,T=$('T').value?n('T'):.15*W,S=$('S').value?n('S'):.23*H,tab=!!$('tab').value,R=$('R').value?n('R'):Math.min(15,.08*W,.2*H);
+ document.querySelectorAll('.tb').forEach(e=>e.hidden=!tab);
+ if(!tab&&!(R>=0&&R<=Math.min(.4*W,H/2)))return tr('圓角半徑 R 需介於 0 與寬度的 40%（且不超過外層高度的一半）。','Radius R must be between 0 and 40% of the width, and at most half the outer height.');
+ if(tab&&!(T>0&&T<.4*W))return tr('盒舌長 T 需大於 0 且小於寬度的 40%。','Tab length T must be above 0 and under 40% of the width.');
+ if(tab&&!(S>0&&S<.8*H))return tr('舌肩寬 S 需大於 0 且小於外層高度的 80%。','Shoulder width S must be above 0 and under 80% of the outer height.');
+ return {tab,R,L,W,D,BT,H,T,S,tip:.45*S,c:.6*W};
+}
+/* outer outline, x from the flap-4 tip */
+function geo(){
+ const {L,W,D,BT,H,T,S,tip,c,tab,R}=P;
+ const iy=[0,L,L+D,2*L+D,2*L+2*D+BT,3*L+2*D+BT];
+ const ox=[0,W,W+D+3*BT,2*W+D+3*BT,2*W+2*D+5*BT,3*W+2*D+5*BT];
+ const m=H/2,pts=tab?[[W-c,0],[ox[5],0],[ox[5],H],[W-c,H],[T,m+S/2],[0,m+tip/2],[0,m-tip/2],[T,m-S/2]]:null;
+ const path=tab?'M'+pts.join(' L')+'Z':`M${R},0 H${ox[5]} V${H} H${R} A${R},${R} 0 0 1 0,${H-R} V${R} A${R},${R} 0 0 1 ${R},0 Z`;
+ return {iy,ox,pts,path,slitX:ox[4]+T,m};
+}
+function netSVG(which,real){
+ const g=geo(),{W,H,S,c}=P,inner=which==='in';
+ const bw=inner?W:g.ox[5],bh=inner?g.iy[5]:H,u=Math.max(bw,bh),fs=u*(inner?.028:.022),pad=fs*5;
+ const lw=real?.3:u*.0025,ink=real?'#000':'var(--ink)',fold=real?'#1668a8':'var(--fold)',dc=real?'#a5461f':'var(--dim)';
+ const t=(x,y,s,a='middle',col=dc,r=0)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${col}" text-anchor="${a}" dominant-baseline="middle"${r?` transform="rotate(${r} ${x} ${y})"`:''}>${s}</text>`;
+ const ln=(x1,y1,x2,y2,col=ink,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${lw}"${d}/>`;
+ const dash=` stroke-dasharray="${lw*5} ${lw*3}"`;
+ let s='';
+ if(inner){
+  s+=`<rect width="${bw}" height="${bh}" fill="none" stroke="${ink}" stroke-width="${lw}"/>`;
+  /* drawn top (Flap 2) to bottom (Flap 1) */
+  const names=['Flap 1','D',tr('底板','Base'),'D+BT','Flap 2'];
+  for(let i=1;i<5;i++)s+=ln(0,bh-g.iy[i],bw,bh-g.iy[i],fold,dash);
+  for(let i=0;i<5;i++){const a=g.iy[i],b=g.iy[i+1],y=bh-(a+b)/2,thin=i%2;
+   if(!thin)s+=t(bw/2,y,names[i],'middle',ink);
+   s+=t(bw+fs*.5,y,(thin?names[i]+' = ':'')+f(b-a),'start');}
+  s+=t(bw/2,-fs*1.2,'W = '+f(W))+t(-fs*1.4,bh/2,tr('總長 = ','Total = ')+f(bh),'middle',dc,-90);
+ }else{
+  s+=`<path d="${g.path}" fill="none" stroke="${ink}" stroke-width="${lw}"/>`;
+  for(let i=1;i<5;i++)s+=ln(g.ox[i],0,g.ox[i],H,fold,dash);
+  if(P.tab)s+=ln(g.slitX,g.m-S/2,g.slitX,g.m+S/2,'#d62f20');
+  const names=['Flap 4','D+3BT',tr('底板','Base'),'D+2BT','Flap 3'];
+  for(let i=0;i<5;i++){const a=g.ox[i],b=g.ox[i+1],x=(a+b)/2,thin=i%2;
+   if(!thin)s+=t(x,H*.2,names[i],'middle',ink);
+   s+=t(x,H+fs*(thin?2.8:1.2),(thin?names[i]+' = ':'')+f(b-a));}
+  s+=t(g.ox[5]/2,-fs*1.4,tr('總長 = ','Total = ')+f(g.ox[5]))+t(g.ox[5]+fs*1.4,H/2,tr('高 L+2BT = ','Height L+2BT = ')+f(H),'middle',dc,90);
+  if(P.tab){s+=t(g.slitX+fs,g.m,tr('切縫 = ','Slit = ')+f(S),'start')+t(g.slitX+fs,g.m+fs*1.4,tr('距摺線 = ','From fold = ')+f(P.T),'start')+t(P.T+fs*.5,g.m,tr('舌 T = ','Tab T = ')+f(P.T),'start');}
+  else if(P.R){s+=t(P.R,H-P.R-fs,tr('圓角 R = ','Radius R = ')+f(P.R),'start');}
+ }
+ const x=-pad,y=-pad,vw=bw+pad*(inner?3:2.6),vh=bh+pad*2;
+ s+=`<text x="${bw/2}" y="${-fs*3.3}" font-size="${fs*1.6}" font-weight="bold" fill="${ink}" text-anchor="middle" dominant-baseline="middle">${inner?tr('內層','Inner wrapper'):tr('外層','Outer wrapper')}</text>`;
+ const m=document.createElement('canvas').getContext('2d');m.font='100px sans-serif';
+ const wide=v=>m.measureText(v).width*fs/100,mf=fs,markDrop=m.measureText(MARK).actualBoundingBoxDescent*mf/100;
+ /* bottom sits on the frame's bottom line; right edge matches the Flap 1 length (inner) or the height label (outer) */
+ const markRight=inner?bw+fs*.5+wide(f(g.iy[1])):bw+fs*1.9;
+ s+=`<text x="${markRight}" y="${bh-lw/2-markDrop}" font-size="${mf}" fill="#808080" text-anchor="end">${MARK}</text>`;
+ const size=real?` width="${vw}mm" height="${vh}mm"`:'';
+ return `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="${x} ${y} ${vw} ${vh}" font-family="sans-serif">${s}</svg>`;
+}
+function tables(){
+ const g=geo(),{W,H,T,S,tip,c}=P,d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const tb=(title,head,rows)=>`<h2>${title}</h2><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+ const seg=(names,a)=>names.map((n,i)=>[n,f(a[i+1]-a[i]),f(a[i]),f(a[i+1])]);
+ const h=[tr('區段','Section'),tr('長度','Length'),tr('起點','Start'),tr('終點（畫線處）','End (mark here)')];
+ const {tab,R}=P,p=g.pts;
+ const edges=tab?[tr('上邊','Top edge'),tr('右邊（Flap 3 外緣）','Right edge (Flap 3)'),tr('下邊','Bottom edge'),tr('下方斜邊','Lower slant'),tr('下舌肩到舌尖','Lower shoulder to tip'),tr('舌尖','Tab tip'),tr('舌尖到上舌肩','Tip to upper shoulder'),tr('上方斜邊','Upper slant')].map((n,i)=>[n,f(d(p[i],p[(i+1)%8]))])
+  :[[tr('上邊（直線段）','Top edge (straight)'),f(g.ox[5]-R)],[tr('右邊（Flap 3 外緣）','Right edge (Flap 3)'),f(H)],[tr('下邊（直線段）','Bottom edge (straight)'),f(g.ox[5]-R)],[tr('左下圓角弧長','Lower-left arc length'),f(R*Math.PI/2)],[tr('左邊（直線段）','Left edge (straight)'),f(H-2*R)],[tr('左上圓角弧長','Upper-left arc length'),f(R*Math.PI/2)]];
+ $('tables').innerHTML=`<p>${tr('單位：','Unit: ')}${unit}${tr('。內層裁切 ','. Inner blank ')}<b>${f(W)} × ${f(g.iy[5])}</b>${tr('；外層裁切 ','; outer blank ')}<b>${f(g.ox[5])} × ${f(H)}</b></p>`
+ +tb(tr('內層（從 Flap 1 外緣量起）','Inner wrapper (measured from the Flap 1 end)'),h,seg(['Flap 1',tr('立壁 D','Wall D'),tr('底板 L','Base L'),tr('立壁 D+BT','Wall D+BT'),'Flap 2'],g.iy))
+ +tb(tr('外層（從 Flap 4 外緣量起）','Outer wrapper (measured from the Flap 4 end)'),h,seg([tab?tr('Flap 4（含舌）','Flap 4 (with tab)'):'Flap 4',tr('立壁 D+3BT','Wall D+3BT'),tr('底板 W','Base W'),tr('立壁 D+2BT','Wall D+2BT'),'Flap 3'],g.ox))
+ +tb(tr('外層每一條裁切邊','Outer wrapper cut edges'),[tr('邊','Edge'),tr('長度','Length')],edges)
+ +(tab?tb(tr('盒舌定位','Tab positioning'),[tr('項目','Item'),tr('尺寸','Size')],[[tr('斜邊起點（距舌尖）','Slant start (from tip)'),f(W-c)],[tr('舌肩位置（距舌尖）','Shoulder (from tip)'),f(T)],[tr('舌肩寬＝切縫長','Shoulder width = slit length'),f(S)],[tr('舌尖寬','Tip width'),f(tip)],[tr('舌肩、舌尖端點距上邊','Shoulder and tip points from top edge'),`${f(g.m-S/2)} / ${f(g.m-tip/2)} / ${f(g.m+tip/2)} / ${f(g.m+S/2)}`],[tr('切縫距 Flap 3 摺線','Slit from Flap 3 fold'),f(T)]])
+  :tb(tr('圓角','Rounded corners'),[tr('項目','Item'),tr('尺寸','Size')],[[tr('Flap 4 前端兩角半徑 R','Flap 4 front corner radius R'),f(R)]]));
+}
+/* ---- 3D fold with a z-buffer ---- */
+const CW=560,CH=440,az=-.55,el=.85;
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function rot(p){const x=p[0]*Math.cos(az)-p[1]*Math.sin(az),y=p[0]*Math.sin(az)+p[1]*Math.cos(az);return [x,y*Math.sin(el)+p[2]*Math.cos(el),y*Math.cos(el)-p[2]*Math.sin(el)];}
+function faces(prog){
+ const {L,W,D,BT,H,T,S,tip,c,tab,R}=P,g=Math.max(BT,Math.min(D*.09,Math.min(L,W)*.02)),out=[];
+ const add=(pts,col,edge=true)=>out.push({pts,col,edge});
+ const IN=[232,214,170],OUT=[170,128,88];
+ /* strip: hinge at base edge, outward u, wall a */
+ const map=(o,u,v,a,z0,k,dip)=>(s,q)=>{const t1=ease(k*1.7)*Math.PI/2,t2=ease(k*1.7-.7)*Math.PI/2;
+  const r=Math.min(s,a),rest=Math.max(0,s-a),h=r*Math.cos(t1)+rest*Math.cos(t1+t2);
+  return [o[0]+u[0]*h+v[0]*q,o[1]+u[1]*h+v[1]*q,z0+r*Math.sin(t1)+rest*Math.sin(t1+t2)-(dip||0)];};
+ const quad=(m,s0,s1,q0,q1,col)=>add([m(s0,q0),m(s1,q0),m(s1,q1),m(s0,q1)],col);
+ add([[0,0,0],[W,0,0],[W,L,0],[0,L,0]],IN);
+ add([[0,-BT,-g],[W,-BT,-g],[W,L+BT,-g],[0,L+BT,-g]],OUT);
+ [[[0,0],[0,-1],D,prog[0]],[[0,L],[0,1],D+g,prog[1]]].forEach(([o,u,a,k])=>{const m=map(o,u,[1,0],a,0,k);quad(m,0,a,0,W,IN);quad(m,a,a+L,0,W,IN);});
+ const r=map([W,-BT],[1,0],[0,1],D+3*g,-g,prog[2]);
+ quad(r,0,D+3*g,0,H,OUT);quad(r,D+3*g,D+3*g+W,0,H,OUT);
+ const sl=D+3*g+T;if(tab)add([r(sl,H/2-S/2),r(sl+W*.012,H/2-S/2),r(sl+W*.012,H/2+S/2),r(sl,H/2+S/2)].map(p=>[p[0],p[1],p[2]+(prog[2]>.95?g*.15:0)]),[190,40,30],false);
+ const a=D+4*g,left=dip=>map([0,-BT],[-1,0],[0,1],a,-g,prog[3],dip);
+ const l=left(0),lt=left(ease(prog[3]*3-2)*2*g),m=H/2;
+ quad(l,0,a,0,H,OUT);
+ if(tab){
+ add([l(a,0),l(a+c,0),l(a+W-T,m-S/2),l(a+W-T,m+S/2),l(a+c,H),l(a,H)],OUT);
+ add([lt(a+W-T,m-S/2),lt(a+W,m-tip/2),lt(a+W,m+tip/2),lt(a+W-T,m+S/2)],OUT);
+ }else{
+  const pts=[l(a,0)],arc=(cq,from)=>{for(let i=0;i<=6;i++){const t=from+i/6*Math.PI/2;pts.push(l(a+W-R+R*Math.sin(t),cq-R*Math.cos(t)));}};
+  arc(R,0);arc(H-R,Math.PI/2);pts.push(l(a,H));add(pts,OUT);
+ }
+ /* the object */
+ const x0=W*.03,x1=W*.97,y0=L*.03,y1=L*.97,z=D*.9,G=[140,146,152],e=g*.2;
+ const B=[[x0,y0,e],[x1,y0,e],[x1,y1,e],[x0,y1,e]],U=B.map(p=>[p[0],p[1],z]);
+ add(U,G);for(let i=0;i<4;i++){const j=(i+1)%4;add([B[i],B[j],U[j],U[i]],G);}
+ return out;
+}
+function fit(){
+ const all=[];for(const k of [[0,0,0,0],[1,1,1,1],[.4,.4,.4,.4]])faces(k).forEach(q=>q.pts.forEach(p=>all.push(rot(p))));
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const s=Math.min((CW-30)/(x1-x0),(CH-30)/(y1-y0));
+ return p=>{const r=rot(p);return [CW/2+(r[0]-(x0+x1)/2)*s,CH/2-(r[1]-(y0+y1)/2)*s,r[2]*s];};
+}
+function render(prog,proj){
+ const px=new Uint8ClampedArray(CW*CH*4),zb=new Float32Array(CW*CH).fill(1e9);
+ for(let i=0;i<px.length;i+=4){px[i]=243;px[i+1]=241;px[i+2]=236;px[i+3]=255;}
+ const put=(x,y,z,c)=>{const i=y*CW+x;if(z<zb[i]){zb[i]=z;px[i*4]=c[0];px[i*4+1]=c[1];px[i*4+2]=c[2];}};
+ const fs=faces(prog).map(q=>({...q,s:q.pts.map(proj),w:q.pts}));
+ for(const q of fs){
+  const [a,b,c]=q.w,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;
+  const sh=.68+.32*Math.round(Math.abs(n[0]*.3-n[1]*.45+n[2]*.84)/len*12)/12,col=q.col.map(x=>Math.round(x*sh));
+  for(let t=1;t<q.s.length-1;t++){
+   const [A,B,C]=[q.s[0],q.s[t],q.s[t+1]],den=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);if(Math.abs(den)<1e-6)continue;
+   const X0=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0]))),X1=Math.min(CW-1,Math.ceil(Math.max(A[0],B[0],C[0])));
+   const Y0=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1]))),Y1=Math.min(CH-1,Math.ceil(Math.max(A[1],B[1],C[1])));
+   for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){
+    const l1=((B[1]-C[1])*(x-C[0])+(C[0]-B[0])*(y-C[1]))/den,l2=((C[1]-A[1])*(x-C[0])+(A[0]-C[0])*(y-C[1]))/den,l3=1-l1-l2;
+    if(l1>=-.001&&l2>=-.001&&l3>=-.001)put(x,y,l1*A[2]+l2*B[2]+l3*C[2],col);}
+  }
+ }
+ for(const q of fs){if(!q.edge)continue;q.s.forEach((A,i)=>{const B=q.s[(i+1)%q.s.length],n=Math.ceil(Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1])))||1;
+  for(let k=0;k<=n;k++){const x=Math.round(A[0]+(B[0]-A[0])*k/n),y=Math.round(A[1]+(B[1]-A[1])*k/n);if(x>=0&&y>=0&&x<CW&&y<CH)put(x,y,A[2]+(B[2]-A[2])*k/n-1.2,[70,54,38]);}});}
+ return new ImageData(px,CW,CH);
+}
+/* ---- GIF89a encoder ---- */
+const stamp=document.createElement('canvas');stamp.width=CW;stamp.height=CH;
+function watermark(img){const x=stamp.getContext('2d',{willReadFrequently:true});x.putImageData(img,0,0);
+ x.font='15px sans-serif';x.textAlign='right';x.fillStyle='rgba(40,40,40,.75)';x.fillText(MARK,CW-12,CH-12);
+ return x.getImageData(0,0,CW,CH);}
+function gif(frames){
+ const count=new Map();for(const fr of frames){const d=fr.data.data;for(let i=0;i<d.length;i+=4){const k=d[i]<<16|d[i+1]<<8|d[i+2];count.set(k,(count.get(k)||0)+1);}}
+ const pal=[...count].sort((a,b)=>b[1]-a[1]).slice(0,256).map(e=>e[0]),idx=new Map(pal.map((k,i)=>[k,i]));
+ const near=k=>{let i=idx.get(k);if(i!==undefined)return i;let best=1e9;pal.forEach((p,j)=>{const d=((p>>16)-(k>>16))**2+((p>>8&255)-(k>>8&255))**2+((p&255)-(k&255))**2;if(d<best){best=d;i=j;}});idx.set(k,i);return i;};
+ const o=[],w=v=>o.push(v&255,v>>8&255);
+ for(const ch of 'GIF89a')o.push(ch.charCodeAt(0));w(CW);w(CH);o.push(0xf7,0,0);
+ for(let i=0;i<256;i++){const k=pal[i]||0;o.push(k>>16,k>>8&255,k&255);}
+ o.push(0x21,0xff,11);for(const ch of 'NETSCAPE2.0')o.push(ch.charCodeAt(0));o.push(3,1,0,0,0);
+ for(const fr of frames){
+  o.push(0x21,0xf9,4,4);w(fr.delay);o.push(0,0,0x2c);w(0);w(0);w(CW);w(CH);o.push(0,8);
+  const d=fr.data.data,bytes=[];let cur=0,bits=0,size=9,next=258,dict=new Map();
+  const emit=c=>{cur|=c<<bits;bits+=size;while(bits>=8){bytes.push(cur&255);cur>>>=8;bits-=8;}};
+  emit(256);let prefix=near(d[0]<<16|d[1]<<8|d[2]);
+  for(let i=4;i<d.length;i+=4){const k=near(d[i]<<16|d[i+1]<<8|d[i+2]),key=prefix<<8|k,hit=dict.get(key);
+   if(hit!==undefined){prefix=hit;continue;}
+   emit(prefix);
+   if(next===4096){emit(256);dict=new Map();size=9;next=258;}else{if(next===(1<<size))size++;dict.set(key,next++);}
+   prefix=k;}
+  emit(prefix);emit(257);if(bits)bytes.push(cur&255);
+  for(let i=0;i<bytes.length;i+=255){const b=bytes.slice(i,i+255);o.push(b.length,...b);}o.push(0);
+ }
+ o.push(0x3b);return new Uint8Array(o);
+}
+let job=0,url;
+async function animate(){
+ const id=++job,ctx=$('cv').getContext('2d'),proj=fit(),frames=[],N=10;
+ $('gif').hidden=true;$('cv').hidden=false;gifBytes=null;$('dlg').hidden=true;
+ const list=[{p:[0,0,0,0],delay:100}];
+ for(let flap=0;flap<4;flap++)for(let i=1;i<=N;i++){const p=[0,1,2,3].map(j=>j<flap?1:j===flap?i/N:0);list.push({p,delay:i===N?50:9});}
+ list[list.length-1].delay=220;
+ for(let i=0;i<list.length;i++){
+  const data=watermark(render(list[i].p,proj));frames.push({data,delay:list[i].delay});ctx.putImageData(data,0,0);
+  $('status').textContent=`${tr('產生動畫中','Rendering')} ${i+1}/${list.length}`;
+  await new Promise(r=>setTimeout(r,0));if(id!==job)return;
+ }
+ gifBytes=gif(frames);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([gifBytes],{type:'image/gif'}));
+ $('gif').src=url;$('gif').hidden=false;$('cv').hidden=true;$('status').textContent='';$('dlg').hidden=!dl;
+}
+let timer;
+function route(){const d=location.hash==='#sizes';$('home').hidden=d;$('detail').hidden=!d;scrollTo(0,0);}
+addEventListener('hashchange',route);route();
+function update(){
+ const r=read();if(typeof r==='string'){$('err').textContent=r;return;}
+ $('err').textContent='';P=r;
+ $('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');tables();
+ clearTimeout(timer);job++;timer=setTimeout(animate,400);
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',update));
+$('tab').addEventListener('change',update);
+$('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
+ for(const i of ['L','W','D','BT','C','T','S','R'])if($(i).value)$(i).value=+($(i).value*old/K[unit]).toFixed(4);update();});
+const save=async(name,data)=>{try{await dl.save({filename:name,data})}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.')}};
+const plain={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'image/svg+xml'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}};
+$('dl1').onclick=()=>save('four-flap-inner.svg',netSVG('in',true));
+$('dl2').onclick=()=>save('four-flap-outer.svg',netSVG('out',true));
+$('dlg').onclick=()=>gifBytes&&save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'}));
+function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
+ $('lang').textContent=tr('English','繁中');document.title=tr('四摺翼保護盒展開圖產生器','Four-flap enclosure template generator');
+ document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
+ document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);
+ try{localStorage.setItem('lang',l)}catch(e){}}
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');const r=read();if(typeof r==='string'){$('err').textContent=r;return;}$('err').textContent='';P=r;$('inner').innerHTML=netSVG('in');$('outer').innerHTML=netSVG('out');tables();};
+try{setLang(localStorage.getItem('lang')==='en'?'en':'zh')}catch(e){setLang('zh')}
+const hot=window.claude?.hot;hot?.snapshot(()=>({unit,v:[...document.querySelectorAll('input,#tab')].map(e=>[e.id,e.value])}));
+const restore=d=>{if(d?.v){unit=d.unit;$('unit').value=unit;d.v.forEach(([i,v])=>$(i).value=v);}update();};
+addEventListener('DOMContentLoaded',()=>{hot?.ready?hot.ready(restore):restore(hot?.data);(window.claude?.use?window.claude.use('downloads'):Promise.resolve(plain)).then(d=>{dl=d;if(d){$('dl1').hidden=$('dl2').hidden=false;$('dlg').hidden=!gifBytes;}});});
+</script>
+</body></html>
