@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CK's Four-flap enclosure template generator</title>
+<title>Four-flap enclosure template generator</title>
 <meta name="claude:search" content="輸入文物長寬高與紙板厚度，產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
 <style>
 a{color:var(--fold)}
@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 button:disabled{opacity:.4;cursor:not-allowed}
 </style></head><body><main>
 <button id="lang" type="button">繁中</button>
-<h1><span class="zh">CK的四摺翼保護盒展開圖產生器</span><span class="en" lang="en">CK's Four-flap enclosure template generator</span></h1>
+<h1><span class="zh">四摺翼保護盒展開圖產生器</span><span class="en" lang="en">Four-flap enclosure template generator</span></h1>
 <div id="home">
 <section><h2><span class="zh">尺寸輸入</span><span class="en" lang="en">Dimensions</span></h2><div class="in">
 <label><span class="zh">單位</span><span class="en" lang="en">Unit</span><select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select></label>
@@ -375,7 +375,7 @@ const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{i
 exporter('dpng','four-flap-templates.png',makePNG);exporter('dpdf',()=>lang==='en'?'four-flap-letter.pdf':'four-flap-A4.pdf',makePDF);
 $('dlg').onclick=async()=>{if(gifBytes&&await save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'})))track('download-gif');};
 function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
- $('lang').textContent=tr('English','繁中');document.title=tr('CK的四摺翼保護盒展開圖產生器',"CK's Four-flap enclosure template generator");
+ $('lang').textContent=tr('English','繁中');document.title=tr('四摺翼保護盒展開圖產生器',"Four-flap enclosure template generator");
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
  document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);}
 $('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');try{localStorage.setItem('lang-choice',lang)}catch(e){}view();if(!P)return;$('err').textContent='';drawNets();tables();};
