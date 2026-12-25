@@ -281,10 +281,13 @@ const GC='ckwang';
 if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
 $('go').onclick=()=>{$('ok').hidden=true;const r=read();if(typeof r==='string'){$('err').textContent=r;return;}done=true;$('dpng').disabled=$('dpdf').disabled=false;update();
  setTimeout(()=>{$('ok').hidden=!$('stale').hidden;},150);
- window.goatcounter?.count?.({path:'generate',title:'Generate',event:true,no_session:true});};
+ track('generate-button-clicked');};
 $('unit').addEventListener('change',e=>{const old=K[unit];unit=e.target.value;
  for(const i of ['L','W','D','BT','C','T','S','R'])if($(i).value)$(i).value=+($(i).value*old/K[unit]).toFixed(4);update();});
-const save=async(name,data)=>{try{await dl.save({filename:name,data})}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.')}};
+/* 事件名稱前面帶網頁路徑，之後有多個網頁才分得出來（事件名稱不能以 / 開頭） */
+const PAGE=location.pathname.split('/').filter(v=>v&&v!=='index.html').join('/');
+const track=name=>window.goatcounter?.count?.({path:(PAGE?PAGE+'/':'')+name,title:name,event:true,no_session:true});
+const save=async(name,data)=>{try{await dl.save({filename:name,data});return true}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');return false}};
 const plain={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'image/svg+xml'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}};
 // ---- PNG / A4 PDF 匯出 ----
 /* 匯出用的線寬與虛線（mm） */
@@ -323,9 +326,9 @@ function buildPDF(pages){
  put(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
  return new Blob(out,{type:'application/pdf'});
 }
-const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{await save(name,await make());}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');}$(id).disabled=false;};
+const exporter=(id,name,make)=>$(id).onclick=async()=>{$(id).disabled=true;try{if(await save(name,await make()))track('download-'+id.slice(1));}catch(e){$('err').textContent=tr('未完成下載。','Download did not finish.');}$(id).disabled=false;};
 exporter('dpng','four-flap-templates.png',makePNG);exporter('dpdf','four-flap-A4.pdf',makePDF);
-$('dlg').onclick=()=>gifBytes&&save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'}));
+$('dlg').onclick=async()=>{if(gifBytes&&await save('four-flap-folding.gif',new Blob([gifBytes],{type:'image/gif'})))track('download-gif');};
 function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
  $('lang').textContent=tr('English','繁中');document.title=tr('CK的四摺翼保護盒展開圖產生器',"CK's Four-flap enclosure template generator");
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
