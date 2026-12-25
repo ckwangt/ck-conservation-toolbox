@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CK的四摺翼保護盒展開圖產生器</title>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CK's Four-flap enclosure template generator</title>
 <meta name="claude:search" content="輸入文物長寬高與紙板厚度，依大都會博物館指南產生四摺翼保護盒的內外層展開圖、所有邊長，以及摺合過程的 GIF 動畫。Four-flap enclosure template calculator for conservation housing.">
 <style>
 a{color:var(--fold)}
@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 #ok{margin-left:8px;font-weight:bold;color:var(--fold)}
 button:disabled{opacity:.4;cursor:not-allowed}
 </style></head><body><main>
-<button id="lang" type="button">English</button>
+<button id="lang" type="button">繁中</button>
 <h1><span class="zh">CK的四摺翼保護盒展開圖產生器</span><span class="en" lang="en">CK's Four-flap enclosure template generator</span></h1>
 <div id="home">
 <section><h2><span class="zh">尺寸輸入</span><span class="en" lang="en">Dimensions</span></h2><div class="in">
@@ -66,7 +66,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 const $=i=>document.getElementById(i),K={mm:1,cm:10,in:25.4};
 const MARK='@ckwang';
-let lang='zh';const tr=(zh,en)=>lang==='en'?en:zh;
+let lang='en';const tr=(zh,en)=>lang==='en'?en:zh;
 let unit='mm',P,svgs={},gifBytes,dl;
 const f=mm=>{const v=mm/K[unit];return +v.toFixed(unit==='mm'?1:unit==='cm'?2:3)+''};
 function read(){
@@ -377,10 +377,9 @@ $('dlg').onclick=async()=>{if(gifBytes&&await save('four-flap-folding.gif',new B
 function setLang(l){lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l==='en'?'en':'zh-Hant';
  $('lang').textContent=tr('English','繁中');document.title=tr('CK的四摺翼保護盒展開圖產生器',"CK's Four-flap enclosure template generator");
  document.querySelectorAll('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);
- document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);
- try{localStorage.setItem('lang',l)}catch(e){}}
-$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');view();if(!P)return;$('err').textContent='';drawNets();tables();};
-try{setLang(localStorage.getItem('lang')==='en'?'en':'zh')}catch(e){setLang('zh')}
+ document.querySelectorAll('input[data-en]').forEach(i=>i.placeholder=i.dataset[l]);}
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');try{localStorage.setItem('lang-choice',lang)}catch(e){}view();if(!P)return;$('err').textContent='';drawNets();tables();};
+try{setLang(localStorage.getItem('lang-choice')==='zh'?'zh':'en')}catch(e){setLang('en')}
 const hot=window.claude?.hot;hot?.snapshot(()=>({unit,v:[...document.querySelectorAll('input,#tab')].map(e=>[e.id,e.value])}));
 const restore=d=>{if(d?.v){unit=d.unit;$('unit').value=unit;d.v.forEach(([i,v])=>$(i).value=v);}update();};
 addEventListener('DOMContentLoaded',()=>{hot?.ready?hot.ready(restore):restore(hot?.data);(window.claude?.use?window.claude.use('downloads'):Promise.resolve(plain)).then(d=>{dl=d;if(d){$('dpng').hidden=$('dpdf').hidden=false;$('dlg').hidden=!gifBytes;}});});
