@@ -310,7 +310,7 @@ const stale=()=>{$('stale').hidden=false;$('ok').hidden=true;};
 document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',stale);e.addEventListener('keydown',k=>{if(k.key==='Enter')$('go').click();});});
 $('tab').addEventListener('change',stale);
 // 訪客統計 (GoatCounter)：填入你的代碼（xxx.goatcounter.com 的 xxx）才會啟用，且只在 github.io 上計數
-const GC='ckwang';
+const GC='ck-conservation-toolbox-fourflap';
 if(GC&&location.hostname.endsWith('.github.io')){const c=document.createElement('script');c.async=true;c.onload=()=>view();c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';document.head.append(c);}
 $('go').onclick=()=>{$('ok').hidden=true;const r=read();if(typeof r==='string'){$('err').textContent=r;return;}done=true;$('szl').disabled=false;$('dpng').disabled=$('dpdf').disabled=false;update();
  setTimeout(()=>{$('ok').hidden=!$('stale').hidden;},150);
